@@ -72,7 +72,7 @@ Web pak běží na <http://127.0.0.1:8000>, dokumentace API na <http://127.0.0.1
 | Role | E-mail | Heslo |
 |---|---|---|
 | Administrátor | `admin@skritek.cz` | `Admin123!` |
-| Správce | `spravce@skritek.cz` | `spravce` |
+| Správce | `spravce@skritek.cz` | `Spravce123!` |
 | Zákazník | `jan.novak@firma.cz` | `Zakaznik123!` |
 
 Účty jsou jen pro vyzkoušení na vlastním počítači.

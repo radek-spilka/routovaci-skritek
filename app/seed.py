@@ -95,7 +95,7 @@ SLUZBY = [
 UZIVATELE = [
     ("admin@skritek.cz", "Admin123!", "Eva Svobodová", "+420 555 123 456", None, None, None, None, "admin"),
     ("jan.novak@firma.cz", "Zakaznik123!", "Jan Novák", "+420 777 123 456", "12345678", "Zemědělská 1", "Brno", "613 00", "zakaznik"),
-    ("spravce@skritek.cz", "spravce", "Martin Král", "+420 555 987 654", None, None, None, None, "spravce"),
+    ("spravce@skritek.cz", "Spravce123!", "Martin Král", "+420 555 987 654", None, None, None, None, "spravce"),
 ]
 
 
