@@ -1,0 +1,17 @@
+# ⚠️ Routovací Skřítek – statická ukázka
+
+Statická verze webu fiktivní firmy Routovací Skřítek s. r. o. (jen HTML, CSS, JavaScript a JSON, bez serveru). Slouží jako ukázka, jak web vypadá – přihlášení, košík ani administrace tu nejsou.
+
+**Celá aplikace (FastAPI, SQLite, role, objednávky, sklad):** [radek-spilka/routovaci-skritek](https://github.com/radek-spilka/routovaci-skritek)
+
+## ⚙️ Jak vzniká
+Soubory tady se **neupravují ručně**, vytváří je skript `nastroje/staticky_web/generuj.py` z hlavního projektu:
+
+```bash
+python nastroje/staticky_web/generuj.py ..\routovaci-skritek-static-web
+```
+
+Filtrování katalogu běží v prohlížeči nad souborem `data/produkty.json`.
+
+## 👥 Autor
+[@radek-spilka](https://github.com/radek-spilka)
