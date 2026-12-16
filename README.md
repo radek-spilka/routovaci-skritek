@@ -1,17 +1,19 @@
 <div align="center">
 
-```text
-  _____ _  _______  _____ _______ ______ _  __
- / ____| |/ /  __ \|_   _|__   __|  ____| |/ /
-| (___ | ' /| |__) | | |    | |  | |__  | ' / 
- \___ \|  < |  _  /  | |    | |  |  __| |  <  
- ____) | . \| | \ \ _| |_   | |  | |____| . \ 
-|_____/|_|\_\_|  \_\_____|  |_|  |______|_|\_\
+<img src="app/static/img/logo.svg" width="110" alt="Logo Routovací Skřítek">
 
-  Routovací Skřítek s. r. o.
-```
+# Routovací Skřítek s. r. o.
+
+Webová prezentace a e-shop fiktivní firmy se síťovým hardwarem
+
+[![Python](https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Jinja2](https://img.shields.io/badge/Jinja2-3.1-B41717?logo=jinja&logoColor=white)](https://jinja.palletsprojects.com/)
+[![Web](https://img.shields.io/badge/web-routovaciskritek.cz-0f766e)](https://www.routovaciskritek.cz)
 
 </div>
+
 Tento projekt vznikl v rámci předmětu VWA (Vývoj Webových aplikací) na Mendelově univerzitě v Brně. Cílem bylo navrhnout a realizovat funkční webovou aplikaci – prezentaci a e-shop fiktivní firmy, která prodává síťový hardware a nabízí návrh a instalaci sítí.
 
 > **Školní projekt.** Firma, produkty i výrobci (SkřítekNet, PortLabs, VlnaNet) jsou smyšlení, nic se tu skutečně neprodává.
