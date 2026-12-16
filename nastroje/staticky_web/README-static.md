@@ -5,7 +5,7 @@ Statická verze webu fiktivní firmy Routovací Skřítek s. r. o. (jen HTML, CS
 **Celá aplikace (FastAPI, SQLite, role, objednávky, sklad):** [radek-spilka/routovaci-skritek](https://github.com/radek-spilka/routovaci-skritek)
 
 ## ⚙️ Jak vzniká
-Soubory tady se **neupravují ručně**, vytváří je skript `nastroje/staticky_web/generuj.py` z hlavního projektu:
+Celý web je ve složce `docs/`, odkud ho publikuje GitHub Pages. Soubory v ní se **neupravují ručně**, vytváří je skript `nastroje/staticky_web/generuj.py` z hlavního projektu:
 
 ```bash
 python nastroje/staticky_web/generuj.py ..\routovaci-skritek-static-web

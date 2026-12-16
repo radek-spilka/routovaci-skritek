@@ -3,6 +3,8 @@
 Spuštění z kořene projektu:
     python nastroje/staticky_web/generuj.py ..\\routovaci-skritek-static-web
 
+Web se uloží do podsložky docs/ repozitáře (GitHub Pages: Settings → Pages → main, /docs).
+
 Jak to funguje:
 1. Spustí aplikaci na pozadí s čistou dočasnou databází (ze seed.py), tvoje databáze se nemění.
 2. Stáhne z ní stránky jako nepřihlášený návštěvník: úvod, služby, katalog a detail každého produktu.
@@ -130,12 +132,20 @@ def data_katalogu(db) -> list[dict]:
 
 
 # --- 4. zápis -------------------------------------------------------------
-def vycisti(vystup: Path) -> None:
+def vycisti(slozka_webu: Path) -> None:
     """Smaže jen to, co generuje tento skript (.git, CNAME a README zůstanou)."""
-    for f in vystup.glob("*.html"):
+    for f in slozka_webu.glob("*.html"):
         f.unlink()
-    for slozka in ("static", "data"):
-        shutil.rmtree(vystup / slozka, ignore_errors=True)
+    for podslozka in ("static", "data"):
+        shutil.rmtree(slozka_webu / podslozka, ignore_errors=True)
+    (slozka_webu / ".nojekyll").unlink(missing_ok=True)
+
+
+def presun_stary_web(repozitar: Path, web: Path) -> None:
+    """Starší verze generovala web přímo do kořene repozitáře – uklidit ho a CNAME přesunout do docs/."""
+    vycisti(repozitar)
+    if (repozitar / "CNAME").exists() and not (web / "CNAME").exists():
+        shutil.move(repozitar / "CNAME", web / "CNAME")
 
 
 def zkopiruj_static(vystup: Path, skus: set[str]) -> None:
@@ -160,9 +170,10 @@ def zkopiruj_static(vystup: Path, skus: set[str]) -> None:
 def main() -> None:
     if len(sys.argv) != 2:
         sys.exit("Použití: python nastroje/staticky_web/generuj.py <složka repozitáře statického webu>")
-    vystup = Path(sys.argv[1]).resolve()
-    if vystup == KOREN or KOREN in vystup.parents:
+    repozitar = Path(sys.argv[1]).resolve()
+    if repozitar == KOREN or KOREN in repozitar.parents:
         sys.exit("Výstup musí být mimo složku projektu (např. ..\\routovaci-skritek-static-web).")
+    vystup = repozitar / "docs"          # celý web v jedné složce, v kořeni zůstane jen README
     vystup.mkdir(parents=True, exist_ok=True)
 
     port = volny_port()
@@ -173,6 +184,7 @@ def main() -> None:
         data = data_katalogu(db)
         db.close()
 
+        presun_stary_web(repozitar, vystup)
         vycisti(vystup)
         stranky = {"index.html": "/", "sluzby.html": "/sluzby", "katalog.html": "/katalog"}
         stranky |= {f"produkt-{p['sku']}.html": f"/produkt/{p['sku']}" for p in data}
@@ -190,7 +202,7 @@ def main() -> None:
             if '"/static/' in f.read_text(encoding="utf-8"):
                 raise RuntimeError(f"V {f.name} zůstala absolutní adresa /static/")
         (vystup / ".nojekyll").touch()      # GitHub Pages: soubory servírovat tak, jak jsou
-        readme = vystup / "README.md"
+        readme = repozitar / "README.md"
         if not readme.exists():             # README se vytvoří jen poprvé, pak ho můžeš upravit
             shutil.copy2(NASTROJ / "README-static.md", readme)
         print(f"Hotovo: {len(stranky)} stránek, {len(data)} produktů → {vystup}")
