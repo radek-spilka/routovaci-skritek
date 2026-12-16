@@ -1,0 +1,64 @@
+{% extends "admin/_base.html" %}
+{% block titulek %}Kategorie a výrobci – administrace{% endblock %}
+
+{% block obsah %}
+<h1>Kategorie a výrobci</h1>
+{% if hlaska %}<p role="status">{{ hlaska }}</p>{% endif %}
+
+<form method="get" action="/admin/kategorie" class="admin-filtr" data-auto-odeslat>
+  <label class="skryte" for="hledat">Hledat</label>
+  <input type="search" id="hledat" name="hledat" value="{{ hledat }}" placeholder="Hledat podle názvu…">
+  <button type="submit" data-bez-js>Hledat</button>
+</form>
+
+<div class="admin-dva-panely stejne">
+  {% for typ, polozky in seznamy.items() %}
+  <section class="admin-karta" aria-labelledby="nadpis-{{ typ }}">
+    <h2 id="nadpis-{{ typ }}">{{ "Kategorie" if typ == "kategorie" else "Výrobci" }}</h2>
+
+    {% set chyba_nova = chyba and chyba.typ == typ and chyba.id is none %}
+    <form method="post" action="/admin/kategorie/{{ typ }}" class="pridat-polozku">
+      <label class="skryte" for="novy-{{ typ }}">Nový název</label>
+      <input id="novy-{{ typ }}" name="nazev" placeholder="{{ 'Nová kategorie…' if typ == 'kategorie' else 'Nový výrobce…' }}"
+             maxlength="100" {% if chyba_nova %}aria-invalid="true" aria-describedby="chyba-{{ typ }}"{% endif %}>
+      <button type="submit" class="tlacitko">+ Přidat</button>
+    </form>
+    {% if chyba_nova %}<p class="chyba-pole" id="chyba-{{ typ }}">{{ chyba.text }}</p>{% endif %}
+
+    <table>
+      <thead><tr><th scope="col">Název</th><th scope="col" class="cislo">Produktů</th><th scope="col">Akce</th></tr></thead>
+      <tbody>
+        {% for c in polozky %}
+        {% set chyba_radku = chyba and chyba.typ == typ and chyba.id == c.id %}
+        <tr {% if chyba_radku %}data-problem{% endif %}>
+          {% if upravit == typ ~ "-" ~ c.id %}
+            <td colspan="3">
+              <form method="post" action="/admin/kategorie/{{ typ }}/{{ c.id }}" class="pridat-polozku">
+                <label class="skryte" for="nazev-{{ typ }}-{{ c.id }}">Nový název</label>
+                <input id="nazev-{{ typ }}-{{ c.id }}" name="nazev" value="{{ c.nazev }}" maxlength="100" autofocus>
+                <button type="submit">Uložit</button>
+                <a href="/admin/kategorie">Zrušit</a>
+              </form>
+              {% if chyba_radku %}<p class="chyba-pole">{{ chyba.text }}</p>{% endif %}
+            </td>
+          {% else %}
+            <td>{{ c.nazev }}{% if chyba_radku %}<p class="chyba-pole">{{ chyba.text }}</p>{% endif %}</td>
+            <td class="cislo">{{ c.pocet }}</td>
+            <td class="akce">
+              <a href="/admin/kategorie?upravit={{ typ }}-{{ c.id }}">Přejmenovat<span class="skryte"> {{ c.nazev }}</span></a>
+              <form method="post" action="/admin/kategorie/{{ typ }}/{{ c.id }}/smazat" data-potvrdit="Opravdu smazat „{{ c.nazev }}“?">
+                <button type="submit" class="jako-odkaz">Smazat<span class="skryte"> {{ c.nazev }}</span></button>
+              </form>
+            </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="prazdne">Nic nenalezeno.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endfor %}
+</div>
+<p class="napoveda">Kategorii ani výrobce nelze smazat, pokud k nim patří nějaký produkt (i neaktivní).</p>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulek %}Síťový hardware pro firmy{% endblock %}
+
+{% set ikony = {"Switche": "switche", "Routery": "routery", "SFP moduly": "sfp", "Příslušenství": "prislusenstvi"} %}
+
+{% block obsah %}
+<section class="uvodni hero">
+  <div>
+    <h1>Síťový hardware pro firmy</h1>
+    <p>Switche, routery a SFP moduly s filtrem podle technických parametrů.
+       Navrhneme, zapojíme a nakonfigurujeme vaši síť.</p>
+    <p>
+      <a class="tlacitko hlavni" href="/katalog">Prohlédnout katalog</a>
+      <a class="tlacitko" href="/sluzby">Naše služby</a>
+    </p>
+  </div>
+  <img src="{{ url_for('static', path='img/uvod.svg') }}" alt="" width="420" height="240">
+</section>
+
+<section aria-labelledby="nadpis-kategorie">
+  <h2 id="nadpis-kategorie">Kategorie produktů</h2>
+  <ul class="kategorie">
+    {% for k in kategorie %}
+    <li>
+      <a href="/katalog?kategorie={{ k.id }}">
+        <img src="{{ url_for('static', path='img/kategorie/' ~ ikony.get(k.nazev, 'obecna') ~ '.svg') }}" alt="" width="120" height="80">
+        <strong>{{ k.nazev }}</strong>
+        <span>{{ k.pocet | pocet_produktu }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="nadpis-sluzby">
+  <h2 id="nadpis-sluzby">IT služby</h2>
+  <div class="sluzby-nahled">
+    {% for s in sluzby %}
+    <article class="karta">
+      <h3>{{ s.nazev }}</h3>
+      <p>{{ s.popis }}</p>
+      <a href="/sluzby">Více →</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_makra.html" import drobecky %}
+{% block titulek %}{{ p.nazev }}{% endblock %}
+
+{% block obsah %}
+{{ drobecky([("Úvod", "/"), ("Katalog", "/katalog"), (p.kategorie, "/katalog?kategorie=" ~ p.kategorie_id), (p.nazev, None)]) }}
+
+<div class="detail">
+  <img src="{{ obrazek_produktu(p.sku) }}" alt="{{ p.nazev }}" width="480" height="360">
+
+  <div>
+    <h1>{{ p.nazev }}</h1>
+    <p class="tlumene">SKU: {{ p.sku }} · Výrobce: {{ p.vyrobce }} · Kategorie: {{ p.kategorie }}</p>
+    <p class="cena-velka">{{ p.cena | cena }} <small>vč. DPH</small></p>
+    <p class="dostupnost" {% if p.skladem_ks == 0 %}data-neni-skladem{% endif %}>{{ p.skladem_ks | dostupnost }}</p>
+
+    {% if not user %}
+      <p><a class="tlacitko hlavni" href="/login">Přihlaste se pro nákup</a></p>
+    {% elif "zakaznik" in user.role %}
+      <form class="do-kosiku" data-do-kosiku="{{ p.id }}">
+        <div class="pole">
+          <label for="mnozstvi">Množství</label>
+          <input id="mnozstvi" name="mnozstvi" type="number" min="1" max="{{ [p.skladem_ks, 999] | min }}" value="1" required
+                 {% if p.skladem_ks == 0 %}disabled{% endif %}>
+        </div>
+        <button type="submit" {% if p.skladem_ks == 0 %}disabled{% endif %}>Do košíku</button>
+      </form>
+    {% endif %}
+
+    <h2>Popis</h2>
+    <p>{{ p.popis }}</p>
+  </div>
+</div>
+
+<div class="detail-spodek">
+  <section aria-labelledby="nadpis-parametry">
+    <h2 id="nadpis-parametry">Technické parametry</h2>
+    <table>
+      <thead><tr><th scope="col">Parametr</th><th scope="col">Hodnota</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Porty RJ45</th><td>{{ p.porty_rj45 }}</td></tr>
+        <tr><th scope="row">{{ "Rychlost modulu" if p.kategorie == "SFP moduly" else "Rychlost portů" }}</th><td>{{ p.rychlost_portu | rychlost }}</td></tr>
+        <tr><th scope="row">PoE</th><td>{{ p.poe_typ | poe }}</td></tr>
+        <tr><th scope="row">PoE rozpočet</th><td>{{ (p.poe_budget_w ~ " W") if p.poe_budget_w else "–" }}</td></tr>
+        <tr><th scope="row">SFP sloty</th><td>{{ p.sfp_sloty }}</td></tr>
+        <tr><th scope="row">SFP+ sloty</th><td>{{ p.sfp_plus_sloty }}</td></tr>
+        <tr><th scope="row">L3 funkce</th><td>{{ "ano" if p.l3 else "ne" }}</td></tr>
+        <tr><th scope="row">Routovací protokoly</th><td>{{ p.protokoly or "–" }}</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="nadpis-kompatibilita">
+    <h2 id="nadpis-kompatibilita">Kompatibilní produkty</h2>
+    {% if kompatibilni %}
+    <ul class="kompatibilni">
+      {% for k in kompatibilni %}
+      <li>
+        <img src="{{ obrazek_produktu(k.sku) }}" alt="" width="64" height="48" loading="lazy">
+        <div>
+          <a href="/produkt/{{ k.sku }}"><strong>{{ k.nazev }}</strong></a>
+          {% if k.poznamka %}<span class="tlumene">{{ k.poznamka }}</span>{% endif %}
+        </div>
+        <strong>{{ k.cena | cena }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="tlumene">K tomuto produktu nejsou evidované žádné kompatibilní produkty.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

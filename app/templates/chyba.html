@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulek %}{{ titulek }}{% endblock %}
+
+{% block obsah %}
+<section class="uvodni">
+  <p class="tlumene">Chyba {{ kod }}</p>
+  <h1>{{ titulek }}</h1>
+  <p>{{ zprava }}</p>
+  <p>
+    <a class="tlacitko hlavni" href="/katalog">Přejít do katalogu</a>
+    <a class="tlacitko" href="/">Úvodní stránka</a>
+  </p>
+</section>
+{% endblock %}

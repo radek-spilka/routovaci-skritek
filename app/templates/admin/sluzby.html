@@ -1,0 +1,38 @@
+{% extends "admin/_base.html" %}
+{% block titulek %}Služby – administrace{% endblock %}
+
+{% block obsah %}
+<div class="admin-nadpis">
+  <h1>Služby</h1>
+  <a class="tlacitko hlavni" href="/admin/sluzby/nova">+ Nová služba</a>
+</div>
+{% if hlaska %}<p role="status">{{ hlaska }}</p>{% endif %}
+
+<form method="get" action="/admin/sluzby" class="admin-filtr" data-auto-odeslat>
+  <label class="skryte" for="hledat">Hledat</label>
+  <input type="search" id="hledat" name="hledat" value="{{ hledat }}" placeholder="Hledat ve službách…">
+  <button type="submit" data-bez-js>Hledat</button>
+</form>
+
+<table class="admin-tabulka">
+  <thead><tr><th scope="col" class="cislo">Pořadí</th><th scope="col">Název</th><th scope="col">Popis</th><th scope="col">Akce</th></tr></thead>
+  <tbody>
+    {% for s in sluzby %}
+    <tr>
+      <td class="cislo">{{ s.poradi }}</td>
+      <td>{{ s.nazev }}</td>
+      <td>{{ s.popis | truncate(90) }}</td>
+      <td class="akce">
+        <a href="/admin/sluzby/{{ s.id }}">Upravit<span class="skryte"> {{ s.nazev }}</span></a>
+        <form method="post" action="/admin/sluzby/{{ s.id }}/smazat" data-potvrdit="Opravdu smazat službu „{{ s.nazev }}“?">
+          <button type="submit" class="jako-odkaz">Smazat<span class="skryte"> {{ s.nazev }}</span></button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="prazdne">Žádná služba.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="napoveda">Služby se zobrazují na stránce Služby v tomto pořadí; první tři i na úvodní stránce.</p>
+{% endblock %}

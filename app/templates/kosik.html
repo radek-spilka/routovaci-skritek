@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_makra.html" import pole %}
+{% block titulek %}Košík{% endblock %}
+
+{% block obsah %}
+<h1>Košík</h1>
+
+{% if chyba %}<p role="alert">{{ chyba }}</p>{% endif %}
+
+{% if not polozky %}
+  <section class="uvodni prazdny-kosik">
+    <p><strong>Košík je prázdný.</strong></p>
+    <p><a class="tlacitko hlavni" href="/katalog">Přejít do katalogu</a></p>
+    <button type="submit" disabled>Odeslat objednávku</button>
+  </section>
+{% else %}
+  <table class="kosik">
+    <thead>
+      <tr>
+        <th scope="col">Produkt</th>
+        <th scope="col" class="cislo">Cena za kus</th>
+        <th scope="col">Množství</th>
+        <th scope="col" class="cislo">Mezisoučet</th>
+        <th scope="col"><span class="skryte">Akce</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in polozky %}
+      {% set problem = problemy.get(p.produkt_id) %}
+      <tr data-produkt="{{ p.produkt_id }}" {% if problem %}data-problem{% endif %}>
+        <td>
+          <div class="produkt-v-kosiku">
+            <img src="{{ obrazek_produktu(p.sku) }}" alt="" width="48" height="48">
+            <div>
+              {% if p.aktivni %}<a href="/produkt/{{ p.sku }}">{{ p.nazev }}</a>{% else %}{{ p.nazev }}{% endif %}
+              {% if problem %}<p class="chyba-pole">{{ problem }}</p>{% endif %}
+            </div>
+          </div>
+        </td>
+        <td class="cislo" data-popisek="Cena za kus">{{ p.cena | cena }}</td>
+        <td data-popisek="Množství">
+          <label class="skryte" for="ks-{{ p.produkt_id }}">Množství – {{ p.nazev }}</label>
+          <input id="ks-{{ p.produkt_id }}" type="number" min="1" max="{{ [p.skladem_ks, 999] | min }}" value="{{ p.mnozstvi }}" data-mnozstvi>
+        </td>
+        <td class="cislo" data-popisek="Mezisoučet" data-mezisoucet>{{ p.mezisoucet | cena }}</td>
+        <td><button type="button" class="jako-odkaz" data-odebrat>Odebrat<span class="skryte"> {{ p.nazev }}</span></button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="celkem-kosik">Celkem: <strong data-celkem>{{ souhrn.celkem | cena }}</strong></p>
+
+  <form method="post" action="/objednavky" class="objednavka" novalidate>
+    <section aria-labelledby="nadpis-doruceni">
+      <h2 id="nadpis-doruceni">Doručovací údaje <small>(předvyplněno z profilu)</small></h2>
+      {{ pole("jmeno", "Jméno a příjmení", hodnoty.jmeno, chyby.jmeno, required=true, autocomplete="name", maxlength=100) }}
+      <div class="dva-sloupce">
+        {{ pole("telefon", "Telefon", hodnoty.telefon, chyby.telefon, typ="tel", required=true, autocomplete="tel") }}
+        {{ pole("ico", "IČO (nepovinné)", hodnoty.ico, chyby.ico, inputmode="numeric") }}
+      </div>
+      {{ pole("ulice", "Ulice a číslo popisné", hodnoty.ulice, chyby.ulice, required=true, autocomplete="street-address", maxlength=100) }}
+      <div class="mesto-psc">
+        {{ pole("mesto", "Město", hodnoty.mesto, chyby.mesto, required=true, autocomplete="address-level2", maxlength=100) }}
+        {{ pole("psc", "PSČ", hodnoty.psc, chyby.psc, required=true, autocomplete="postal-code", inputmode="numeric") }}
+      </div>
+    </section>
+
+    <aside class="souhrn" aria-labelledby="nadpis-souhrn">
+      <h2 id="nadpis-souhrn">Shrnutí objednávky</h2>
+      <dl>
+        <div><dt>Položky:</dt><dd data-souhrn-polozky>{{ souhrn.pocet_polozek }} ({{ souhrn.pocet_kusu }} ks)</dd></div>
+        <div><dt>Doprava:</dt><dd>zdarma</dd></div>
+        <div><dt>Platba:</dt><dd>převodem po potvrzení objednávky</dd></div>
+      </dl>
+      <p class="k-uhrade">Celkem k úhradě: <strong data-celkem>{{ souhrn.celkem | cena }}</strong></p>
+      <button type="submit">Odeslat objednávku</button>
+      <p><a href="/katalog">← Pokračovat v nákupu</a></p>
+    </aside>
+  </form>
+{% endif %}
+{% endblock %}

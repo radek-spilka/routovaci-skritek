@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# databáze – při startu ji vytvoří init_db() ze schema.sql a seed.py
+*.db
+*.db-journal
+
+# archiv k odevzdání do UIS
+*.zip
+
+# tajné hodnoty (JWT_SECRET apod.)
+.env
+
+# editory a systém
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Synology Drive
+@eaDir/
+#recycle/

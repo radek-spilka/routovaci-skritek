@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_makra.html" import drobecky %}
+{% block titulek %}IT služby{% endblock %}
+
+{% block obsah %}
+{{ drobecky([("Úvod", "/"), ("Služby", None)]) }}
+
+<h1>IT služby</h1>
+<p class="tlumene">Kromě prodeje hardwaru navrhujeme a zprovozňujeme sítě pro malé a střední firmy.</p>
+
+<ol class="seznam-sluzeb">
+  {% for s in sluzby %}
+  <li>
+    <h2>{{ s.nazev }}</h2>
+    <p>{{ s.popis }}</p>
+  </li>
+  {% endfor %}
+</ol>
+
+<section class="uvodni kontakt">
+  <div>
+    <h2>Máte zájem o některou službu?</h2>
+    <p>Napište nám na <strong>info@routovaciskritek.cz</strong> nebo volejte <strong>+420 555 123 456</strong>.</p>
+  </div>
+  <a class="tlacitko" href="/katalog">Prohlédnout katalog</a>
+</section>
+{% endblock %}

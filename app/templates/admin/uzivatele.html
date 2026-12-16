@@ -1,0 +1,83 @@
+{% extends "admin/_base.html" %}
+{% from "_makra.html" import zobrazeno %}
+{% block titulek %}Uživatelé a role – administrace{% endblock %}
+
+{% block obsah %}
+<h1>Uživatelé a role</h1>
+{% if hlaska %}<p role="status">{{ hlaska }}</p>{% endif %}
+{% if chyba %}<p role="alert">{{ chyba }}</p>{% endif %}
+
+<div class="admin-dva-panely seznam-a-panel">
+  <div>
+    <form method="get" action="/admin/uzivatele" class="admin-filtr" data-auto-odeslat>
+      <label class="skryte" for="hledat">Hledat</label>
+      <input type="search" id="hledat" name="hledat" value="{{ filtr.hledat }}" placeholder="Hledat podle e-mailu nebo jména…">
+      <label class="skryte" for="filtr-role">Role</label>
+      <select id="filtr-role" name="role">
+        <option value="">Role: všechny</option>
+        {% for r in role %}<option value="{{ r.kod }}" {% if filtr.role == r.kod %}selected{% endif %}>{{ r.nazev }}</option>{% endfor %}
+      </select>
+      <button type="submit" data-bez-js>Filtrovat</button>
+    </form>
+
+    <table class="admin-tabulka">
+      <thead>
+        <tr><th scope="col">E-mail</th><th scope="col">Jméno</th><th scope="col">Role</th>
+            <th scope="col">Poslední změna</th><th scope="col" class="vyber">Změna rolí</th></tr>
+      </thead>
+      <tbody>
+        {% for u in uzivatele %}
+        <tr {% if vybrany and vybrany.id == u.id %}aria-current="true"{% endif %}>
+          <td>{{ u.email }}</td>
+          <td>{{ u.jmeno }}</td>
+          <td>{{ (u.role_nazev or "bez role") | lower }}</td>
+          <td>{{ u.platne_od | datum if u.platne_od else "–" }}</td>
+          <td>
+            {% if vybrany and vybrany.id == u.id %}{{ zobrazeno("vybráno") }}
+            {% else %}<a href="{{ adresa('/admin/uzivatele', hledat=filtr.hledat, role=filtr.role, id=u.id) }}">Změnit<span class="skryte"> role – {{ u.email }}</span></a>{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="prazdne">Žádný uživatel neodpovídá filtru.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <section class="admin-karta" aria-labelledby="nadpis-role">
+    <h2 id="nadpis-role">Role uživatele</h2>
+    {% if not vybrany %}
+      <p class="tlumene">Vyberte uživatele v tabulce odkazem „Změnit“.</p>
+    {% else %}
+      <p class="tlumene">{{ vybrany.jmeno }} ({{ vybrany.email }})</p>
+      {% set ja = vybrany.id == user.id %}
+      <form method="post" action="/admin/uzivatele/{{ vybrany.id }}/role">
+        <fieldset class="role-uzivatele">
+          <legend class="skryte">Role</legend>
+          {% for r in role %}
+            {% set zamcena = ja and r.kod == "admin" %}
+            <label><input type="checkbox" name="role" value="{{ r.kod }}"
+                          {% if r.kod in vybrany.role %}checked{% endif %} {% if zamcena %}disabled{% endif %}> {{ r.nazev }}</label>
+            {% if zamcena %}<input type="hidden" name="role" value="admin">{% endif %}
+          {% endfor %}
+        </fieldset>
+        <input type="hidden" name="hledat" value="{{ filtr.hledat }}">
+        <input type="hidden" name="filtr_role" value="{{ filtr.role }}">
+        <button type="submit">Uložit role</button>
+      </form>
+      <p class="napoveda">Uživatel může mít víc rolí najednou, aspoň jednu musí mít. Změny platí okamžitě.
+        {% if ja %}Vlastní roli administrátora odebrat nemůžete.{% endif %}</p>
+
+      <h3>Historie rolí</h3>
+      <table>
+        <thead><tr><th scope="col">Role</th><th scope="col">Od</th><th scope="col">Do</th></tr></thead>
+        <tbody>
+          {% for h in historie %}
+          <tr><td>{{ h.nazev | lower }}</td><td>{{ h.platne_od | datum }}</td><td>{{ h.platne_do | datum if h.platne_do else "(platí)" }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

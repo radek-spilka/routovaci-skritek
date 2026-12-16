@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulek %}Routovací Skřítek{% endblock %} – Routovací Skřítek</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='styl.css') }}">
+  <link rel="icon" href="{{ url_for('static', path='img/logo.svg') }}" type="image/svg+xml">
+</head>
+<body>
+  <a href="#obsah">Přeskočit na obsah</a>
+
+  {% block hlavicka %}{% include "_hlavicka.html" %}{% endblock %}
+
+  <main id="obsah">
+    {% block obsah %}{% endblock %}
+  </main>
+
+  <footer>
+    <div>
+      <p>© Routovací Skřítek s. r. o.</p>
+      <p>info@routovaciskritek.cz · +420 555 123 456</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', path='js/hlavicka.js') }}" defer></script>
+  {% if user and "zakaznik" in user.role %}
+  <script src="{{ url_for('static', path='js/kosik.js') }}" defer></script>
+  {% endif %}
+  {% block skripty %}{% endblock %}
+</body>
+</html>

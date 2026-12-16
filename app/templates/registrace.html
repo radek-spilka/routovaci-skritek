@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_makra.html" import pole %}
+{% block titulek %}Registrace{% endblock %}
+
+{% block obsah %}
+<section class="karta-formular">
+  <h1>Registrace</h1>
+
+  {% if chyby %}<p role="alert">Formulář obsahuje chyby – opravte prosím označená pole.</p>{% endif %}
+
+  <form method="post" action="/registrace" novalidate>
+    {{ pole("email", "E-mail", hodnoty.email, chyby.email, typ="email", required=true, autocomplete="email") }}
+    {{ pole("jmeno", "Jméno a příjmení", hodnoty.jmeno, chyby.jmeno, required=true, autocomplete="name", maxlength=100) }}
+    {{ pole("heslo", "Heslo", chyba=chyby.heslo, typ="password", napoveda="alespoň 8 znaků",
+            required=true, autocomplete="new-password", minlength=8) }}
+    {{ pole("heslo_znovu", "Heslo znovu", chyba=chyby.heslo_znovu, typ="password", required=true, autocomplete="new-password") }}
+    <button type="submit">Zaregistrovat se</button>
+  </form>
+
+  <p class="pod-formularem">Už máte účet?<br><a href="/login">Přihlaste se</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_makra.html" import zobrazeno %}
+{% block titulek %}Moje objednávky{% endblock %}
+
+{% block obsah %}
+<h1>Moje objednávky</h1>
+
+{% if hlaska %}<p role="status">{{ hlaska }}</p>{% endif %}
+{% if chyba %}<p role="alert">{{ chyba }}</p>{% endif %}
+
+{% if not objednavky %}
+  <section class="uvodni">
+    <p>Zatím nemáte žádnou objednávku.</p>
+    <p><a class="tlacitko hlavni" href="/katalog">Přejít do katalogu</a></p>
+  </section>
+{% else %}
+<div class="objednavky">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Číslo</th><th scope="col">Datum</th><th scope="col">Stav</th>
+        <th scope="col" class="cislo">Celkem</th><th scope="col" class="vyber">Detail</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in objednavky %}
+      {% set je_vybrana = vybrana and vybrana.id == o.id %}
+      <tr {% if je_vybrana %}aria-current="true"{% endif %}>
+        <td>#{{ o.id }}</td>
+        <td>{{ o.vytvoreno | datum }}</td>
+        <td><span class="stav" data-stav="{{ o.stav }}">{{ o.stav | stav }}</span></td>
+        <td class="cislo">{{ o.celkova_cena | cena }}</td>
+        <td>{% if je_vybrana %}{{ zobrazeno() }}{% else %}<a href="/objednavky/{{ o.id }}">Zobrazit<span class="skryte"> objednávku #{{ o.id }}</span></a>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if vybrana %}
+  {% set o = vybrana %}
+  <section class="detail-objednavky" aria-labelledby="nadpis-objednavka">
+    <h2 id="nadpis-objednavka">Objednávka #{{ o.id }}</h2>
+    <p class="tlumene">Vytvořena {{ o.vytvoreno | datum_cas }}</p>
+
+    {% if o.stav == "zrusena" %}
+      <p class="zrusena">✗ Objednávka byla zrušena.</p>
+    {% else %}
+      {% set aktualni = stavy.index(o.stav) %}
+      <ol class="kroky" aria-label="Průběh objednávky">
+        {% for s in stavy %}
+          <li {% if loop.index0 <= aktualni %}data-hotovo{% endif %} {% if loop.index0 == aktualni %}aria-current="step"{% endif %}>{{ s | stav }}</li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+
+    <table>
+      <thead><tr><th scope="col">Produkt</th><th scope="col" class="cislo">Ks</th><th scope="col" class="cislo">Cena/ks</th></tr></thead>
+      <tbody>
+        {% for p in o.polozky %}
+        <tr><td>{{ p.nazev }}</td><td class="cislo">{{ p.mnozstvi }}</td><td class="cislo">{{ p.cena_za_kus | cena }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="celkem-kosik">Celkem: <strong>{{ o.celkova_cena | cena }}</strong></p>
+
+    <h3>Doručovací údaje</h3>
+    <p>{{ o.jmeno }}, {{ o.telefon }}{% if o.ico %}, IČO {{ o.ico }}{% endif %}<br>{{ o.ulice }}, {{ o.psc }} {{ o.mesto }}</p>
+
+    {% if o.stav == "nova" %}
+    <form method="post" action="/objednavky/{{ o.id }}/zrusit" class="zrusit">
+      <button type="submit" class="tlacitko">Zrušit objednávku</button>
+      <span class="tlumene">jen ve stavu „nová“</span>
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

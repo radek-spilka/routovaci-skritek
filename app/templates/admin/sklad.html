@@ -1,0 +1,86 @@
+{% extends "admin/_base.html" %}
+{% from "_makra.html" import pole, zobrazeno %}
+{% block titulek %}Sklad – administrace{% endblock %}
+
+{% block obsah %}
+<h1>Sklad</h1>
+{% if hlaska %}<p role="status">{{ hlaska }}</p>{% endif %}
+
+<div class="admin-dva-panely seznam-a-panel">
+  <div>
+    <form method="get" action="/admin/sklad" class="admin-filtr" data-auto-odeslat>
+      <label class="skryte" for="hledat">Hledat</label>
+      <input type="search" id="hledat" name="hledat" value="{{ filtr.hledat }}" placeholder="Hledat produkt…">
+      <label><input type="checkbox" name="pod_minimem" value="true" {% if filtr.pod_minimem %}checked{% endif %}> Jen pod minimální zásobou</label>
+      {% if vybrany %}<input type="hidden" name="produkt" value="{{ vybrany.id }}">{% endif %}
+      <button type="submit" data-bez-js>Filtrovat</button>
+    </form>
+
+    <table class="admin-tabulka">
+      <thead>
+        <tr><th scope="col">SKU</th><th scope="col">Název</th><th scope="col" class="cislo">Skladem</th>
+            <th scope="col" class="cislo">Min.</th><th scope="col">Stav</th><th scope="col" class="vyber"><span class="skryte">Akce</span></th></tr>
+      </thead>
+      <tbody>
+        {% for z in zasoby %}
+        <tr {% if z.pod_minimem %}data-pod-minimem{% endif %} {% if vybrany and vybrany.id == z.id %}aria-current="true"{% endif %}>
+          <td class="sku">{{ z.sku }}</td>
+          <td>{{ z.nazev }}{% if not z.aktivni %} <span class="tlumene">(neaktivní)</span>{% endif %}</td>
+          <td class="cislo">{{ z.skladem_ks }}</td>
+          <td class="cislo">{{ z.min_zasoba }}</td>
+          <td>{% if z.pod_minimem %}<strong>⚠ pod minimem</strong>{% else %}v pořádku{% endif %}</td>
+          <td>{% if vybrany and vybrany.id == z.id %}{{ zobrazeno("vybráno") }}{% else %}
+            <a href="{{ adresa('/admin/sklad', hledat=filtr.hledat, pod_minimem=filtr.pod_minimem, produkt=z.id) }}">Pohyb<span class="skryte"> – {{ z.nazev }}</span></a>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="prazdne">Žádný produkt neodpovídá filtru.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <section class="admin-karta" aria-labelledby="nadpis-pohyb">
+    <h2 id="nadpis-pohyb">Skladový pohyb</h2>
+    {% if not vybrany %}
+      <p class="tlumene">Vyberte produkt v tabulce odkazem „Pohyb“.</p>
+    {% else %}
+      <p class="tlumene">{{ vybrany.nazev }} (skladem {{ vybrany.skladem_ks }} ks)</p>
+      <form method="post" action="/admin/sklad/{{ vybrany.id }}/pohyb" novalidate>
+        <fieldset class="vodorovne">
+          <legend class="skryte">Typ pohybu</legend>
+          <label><input type="radio" name="typ" value="naskladneni" {% if hodnoty.typ == "naskladneni" %}checked{% endif %}> Naskladnění</label>
+          <label><input type="radio" name="typ" value="korekce" {% if hodnoty.typ == "korekce" %}checked{% endif %}> Korekce</label>
+        </fieldset>
+        {{ pole("pocet", "Počet kusů", hodnoty.pocet, chyby.pocet, typ="number", step=1, required=true,
+                napoveda="u korekce i záporně (např. −1 za poškozený kus)") }}
+        {{ pole("poznamka", "Poznámka", hodnoty.poznamka, chyby.poznamka, maxlength=200, placeholder="např. dodávka č. 2026/118") }}
+        <input type="hidden" name="hledat" value="{{ filtr.hledat }}">
+        {% if filtr.pod_minimem %}<input type="hidden" name="pod_minimem" value="true">{% endif %}
+        <button type="submit">Uložit pohyb</button>
+      </form>
+    {% endif %}
+  </section>
+</div>
+
+{% if vybrany %}
+<section class="historie" aria-labelledby="nadpis-historie">
+  <h2 id="nadpis-historie">Historie pohybů – {{ vybrany.nazev }}</h2>
+  <table>
+    <thead><tr><th scope="col">Datum</th><th scope="col">Typ</th><th scope="col" class="cislo">Změna</th><th scope="col">Objednávka</th><th scope="col">Poznámka</th></tr></thead>
+    <tbody>
+      {% for h in historie %}
+      <tr>
+        <td>{{ h.vytvoreno | datum_cas }}</td>
+        <td>{{ h.typ | typ_pohybu }}</td>
+        <td class="cislo">{{ h.zmena_ks | zmena }}</td>
+        <td>{% if h.objednavka_id %}<a href="/admin/objednavky?id={{ h.objednavka_id }}">#{{ h.objednavka_id }}</a>{% endif %}</td>
+        <td>{{ h.poznamka or "" }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="prazdne">Zatím žádné pohyby.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

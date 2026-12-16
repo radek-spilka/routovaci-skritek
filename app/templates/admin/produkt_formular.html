@@ -1,0 +1,107 @@
+{% extends "admin/_base.html" %}
+{% from "_makra.html" import pole, vyber, text_oblast, drobecky %}
+{% set titul = "Upravit produkt: " ~ produkt.nazev if produkt else "Nový produkt" %}
+{% block titulek %}{{ titul }} – administrace{% endblock %}
+
+{% block obsah %}
+{{ drobecky([("Produkty", "/admin/produkty"), (produkt.nazev if produkt else "Nový produkt", None)]) }}
+<h1>{{ titul }}</h1>
+{% if hlaska %}<p role="status">{{ hlaska }}</p>{% endif %}
+{% if chyby %}<p role="alert">Produkt nebyl uložen – opravte prosím označená pole.</p>{% endif %}
+
+<div class="admin-dva-panely">
+  <section class="admin-karta" aria-label="Údaje produktu">
+    <form method="post" action="{{ '/admin/produkty/' ~ produkt.id if produkt else '/admin/produkty/novy' }}" novalidate>
+      <h2>Základní údaje</h2>
+      <div class="sloupce-nazev">
+        {{ pole("nazev", "Název", hodnoty.nazev, chyby.nazev, required=true, maxlength=150) }}
+        {{ pole("sku", "SKU", hodnoty.sku, chyby.sku, required=true, maxlength=40) }}
+      </div>
+      <div class="sloupce-3">
+        {{ vyber("kategorie_id", "Kategorie", kategorie | moznosti, hodnoty.kategorie_id, chyby.kategorie_id) }}
+        {{ vyber("vyrobce_id", "Výrobce", vyrobci | moznosti, hodnoty.vyrobce_id, chyby.vyrobce_id) }}
+        {{ pole("cena", "Cena (Kč)", hodnoty.cena, chyby.cena, typ="number", min=1, step=1, required=true) }}
+      </div>
+      {{ text_oblast("popis", "Popis", hodnoty.popis, chyby.popis) }}
+
+      <h2>Technické parametry</h2>
+      <div class="sloupce-4">
+        {{ pole("porty_rj45", "Porty RJ45", hodnoty.porty_rj45, chyby.porty_rj45, typ="number", min=0, step=1) }}
+        {% set moznosti_rychlosti = [("", "–")] %}
+        {% for r in rychlosti %}{% set _ = moznosti_rychlosti.append((r, r | rychlost)) %}{% endfor %}
+        {{ vyber("rychlost_portu", "Rychlost portů", moznosti_rychlosti, hodnoty.rychlost_portu, chyby.rychlost_portu) }}
+        {{ vyber("poe_typ", "PoE", [("zadne", "Žádné"), ("poe", "PoE"), ("poe_plus", "PoE+")], hodnoty.poe_typ, chyby.poe_typ) }}
+        {{ pole("poe_budget_w", "PoE rozpočet (W)", hodnoty.poe_budget_w, chyby.poe_budget_w, typ="number", min=1, step=1) }}
+        {{ pole("sfp_sloty", "SFP sloty", hodnoty.sfp_sloty, chyby.sfp_sloty, typ="number", min=0, step=1) }}
+        {{ pole("sfp_plus_sloty", "SFP+ sloty", hodnoty.sfp_plus_sloty, chyby.sfp_plus_sloty, typ="number", min=0, step=1) }}
+        {{ pole("min_zasoba", "Min. zásoba (ks)", hodnoty.min_zasoba, chyby.min_zasoba, typ="number", min=0, step=1) }}
+        <div class="pole zaskrtavatko"><label><input type="checkbox" name="l3" {% if hodnoty.l3 %}checked{% endif %}> L3 funkce</label></div>
+      </div>
+      <p class="napoveda">U SFP modulu je „Rychlost portů“ rychlost modulu. PoE rozpočet se uloží jen u typu PoE nebo PoE+.</p>
+
+      <fieldset class="protokoly">
+        <legend>Routovací protokoly</legend>
+        {% set vybrane = hodnoty.protokoly | map("string") | list %}
+        {% for r in protokoly %}
+          <label><input type="checkbox" name="protokoly" value="{{ r.id }}" {% if r.id | string in vybrane %}checked{% endif %}> {{ r.nazev }}</label>
+        {% endfor %}
+      </fieldset>
+
+      <div class="pole zaskrtavatko"><label><input type="checkbox" name="aktivni" {% if hodnoty.aktivni %}checked{% endif %}> Produkt je aktivní (zobrazuje se v katalogu)</label></div>
+      {% if produkt %}
+        <p class="tlumene">Skladem: {{ produkt.skladem_ks }} ks (mění se přes <a href="/admin/sklad?produkt={{ produkt.id }}">Sklad</a>)</p>
+      {% else %}
+        <p class="tlumene">Nový produkt začíná se skladem 0 ks – kusy přidáte naskladněním v sekci Sklad.</p>
+      {% endif %}
+
+      <div class="tlacitka">
+        <button type="submit">Uložit</button>
+        <a class="tlacitko" href="/admin/produkty">Zrušit</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="admin-karta" aria-labelledby="nadpis-kompat">
+    <h2 id="nadpis-kompat">Kompatibilní produkty</h2>
+    {% if not produkt %}
+      <p class="tlumene">Kompatibilitu přidáte po uložení produktu.</p>
+    {% else %}
+      {% if chyba_kompat %}<p role="alert">{{ chyba_kompat }}</p>{% endif %}
+      <table>
+        <thead><tr><th scope="col">Produkt</th><th scope="col">Poznámka</th><th scope="col"><span class="skryte">Akce</span></th></tr></thead>
+        <tbody>
+          {% for k in kompatibilni %}
+          <tr>
+            <td><a href="/admin/produkty/{{ k.id }}">{{ k.nazev }}</a>{% if not k.aktivni %} <span class="tlumene">(neaktivní)</span>{% endif %}</td>
+            <td>{{ k.poznamka or "" }}</td>
+            <td>
+              <form method="post" action="/admin/produkty/{{ produkt.id }}/kompatibilita/{{ k.kompatibilita_id }}/odebrat">
+                <button type="submit" class="jako-odkaz">Odebrat<span class="skryte"> {{ k.nazev }}</span></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="prazdne">Zatím žádné.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <h3>Přidat kompatibilitu</h3>
+      {% set uz_kompatibilni = kompatibilni | map(attribute="id") | list %}
+      <form method="post" action="/admin/produkty/{{ produkt.id }}/kompatibilita">
+        <div class="pole">
+          <label for="kompatibilni_id">Produkt</label>
+          <select id="kompatibilni_id" name="kompatibilni_id" required>
+            <option value="">Vyberte produkt…</option>
+            {% for v in vsechny_produkty if v.id != produkt.id and v.id not in uz_kompatibilni %}
+              <option value="{{ v.id }}">{{ v.nazev }} ({{ v.sku }}){% if not v.aktivni %} – neaktivní{% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {{ pole("poznamka", "Poznámka (nepovinná)", placeholder="např. jen do SFP+ slotů", maxlength=200) }}
+        <button type="submit" class="tlacitko">+ Přidat</button>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

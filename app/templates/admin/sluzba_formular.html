@@ -1,0 +1,22 @@
+{% extends "admin/_base.html" %}
+{% from "_makra.html" import pole, text_oblast, drobecky %}
+{% set titul = "Upravit službu: " ~ sluzba.nazev if sluzba else "Nová služba" %}
+{% block titulek %}{{ titul }} – administrace{% endblock %}
+
+{% block obsah %}
+{{ drobecky([("Služby", "/admin/sluzby"), (sluzba.nazev if sluzba else "Nová služba", None)]) }}
+<h1>{{ titul }}</h1>
+{% if chyby %}<p role="alert">Služba nebyla uložena – opravte prosím označená pole.</p>{% endif %}
+
+<section class="admin-karta uzka">
+  <form method="post" action="{{ '/admin/sluzby/' ~ sluzba.id if sluzba else '/admin/sluzby/nova' }}" novalidate>
+    {{ pole("nazev", "Název", hodnoty.nazev, chyby.nazev, required=true, maxlength=100) }}
+    {{ text_oblast("popis", "Popis", hodnoty.popis, chyby.popis, radku=6) }}
+    {{ pole("poradi", "Pořadí", hodnoty.poradi, chyby.poradi, typ="number", min=0, max=999, step=1, napoveda="menší číslo = výš na stránce") }}
+    <div class="tlacitka">
+      <button type="submit">Uložit</button>
+      <a class="tlacitko" href="/admin/sluzby">Zrušit</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "admin/_base.html" %}
+{% from "_makra.html" import strankovani %}
+{% block titulek %}Produkty – administrace{% endblock %}
+
+{% block obsah %}
+<div class="admin-nadpis">
+  <h1>Produkty</h1>
+  <a class="tlacitko hlavni" href="/admin/produkty/novy">+ Nový produkt</a>
+</div>
+{% if hlaska %}<p role="status">{{ hlaska }}</p>{% endif %}
+
+<form method="get" action="/admin/produkty" class="admin-filtr" data-auto-odeslat>
+  <label class="skryte" for="hledat">Hledat</label>
+  <input type="search" id="hledat" name="hledat" value="{{ filtr.hledat }}" placeholder="Hledat podle názvu nebo SKU…">
+  <label class="skryte" for="kategorie">Kategorie</label>
+  <select id="kategorie" name="kategorie">
+    <option value="">Všechny kategorie</option>
+    {% for k in kategorie %}<option value="{{ k.id }}" {% if filtr.kategorie == k.id %}selected{% endif %}>{{ k.nazev }}</option>{% endfor %}
+  </select>
+  <label><input type="checkbox" name="neaktivni" value="true" {% if filtr.neaktivni %}checked{% endif %}> Zobrazit i neaktivní</label>
+  <button type="submit" data-bez-js>Filtrovat</button>
+</form>
+
+<table class="admin-tabulka">
+  <thead>
+    <tr>
+      <th scope="col">SKU</th><th scope="col">Název</th><th scope="col">Kategorie</th><th scope="col">Výrobce</th>
+      <th scope="col" class="cislo">Cena</th><th scope="col" class="cislo">Skladem</th><th scope="col">Aktivní</th><th scope="col">Akce</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in produkty %}
+    <tr id="produkt-{{ p.id }}" {% if not p.aktivni %}data-neaktivni{% endif %}>
+      <td class="sku">{{ p.sku }}</td>
+      <td>{{ p.nazev }}</td>
+      <td>{{ p.kategorie }}</td>
+      <td>{{ p.vyrobce }}</td>
+      <td class="cislo">{{ p.cena | cena }}</td>
+      <td class="cislo">{{ p.skladem_ks }}</td>
+      <td>{% if p.aktivni %}✓ ano{% else %}✗ ne{% endif %}</td>
+      <td class="akce">
+        <a href="/admin/produkty/{{ p.id }}">Upravit<span class="skryte"> {{ p.nazev }}</span></a>
+        <form method="post" action="/admin/produkty/{{ p.id }}/aktivni">
+          <input type="hidden" name="aktivni" value="{{ 'false' if p.aktivni else 'true' }}">
+          <input type="hidden" name="hledat" value="{{ filtr.hledat }}">
+          <input type="hidden" name="kategorie" value="{{ filtr.kategorie or '' }}">
+          <input type="hidden" name="neaktivni" value="{{ 'true' if filtr.neaktivni else '' }}">
+          <input type="hidden" name="stranka" value="{{ stranka }}">
+          <button type="submit" class="jako-odkaz">{{ "Deaktivovat" if p.aktivni else "Aktivovat" }}</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="prazdne">Žádný produkt neodpovídá filtru.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="admin-paticka">
+  <p class="tlumene">Zobrazeno {{ produkty | length }} z {{ celkem }} produktů</p>
+  {{ strankovani(stranky, stranka) }}
+</div>
+{% endblock %}

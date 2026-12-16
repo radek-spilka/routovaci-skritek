@@ -1,0 +1,41 @@
+<header>
+  <div>
+    <a href="/">
+      <img src="{{ url_for('static', path='img/logo.svg') }}" alt="" width="36" height="36">
+      <span>Routovací Skřítek</span>
+    </a>
+
+    <nav aria-label="Hlavní menu">
+      <ul>
+        <li><a href="/sluzby" {% if aktivni == "sluzby" %}aria-current="page"{% endif %}>Služby</a></li>
+        <li><a href="/katalog" {% if aktivni == "katalog" %}aria-current="page"{% endif %}>Katalog</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      {% if not user %}
+        <a class="tlacitko hlavni" href="/login">Přihlásit</a>
+        <a class="tlacitko" href="/registrace">Registrace</a>
+      {% else %}
+        {% if "zakaznik" in user.role %}
+          <a class="tlacitko" href="/kosik" aria-label="Košík, počet kusů: {{ pocet_v_kosiku }}">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/></svg>
+            <span><span>Košík </span>(<span data-pocet-kosik>{{ pocet_v_kosiku }}</span>)</span>
+          </a>
+        {% endif %}
+        {% if "spravce" in user.role or "admin" in user.role %}
+          <a class="tlacitko" href="/admin/produkty">Administrace</a>
+        {% endif %}
+
+        <details class="uzivatel">
+          <summary>{{ user.jmeno }}</summary>
+          <ul>
+            {% if "zakaznik" in user.role %}<li><a href="/objednavky">Moje objednávky</a></li>{% endif %}
+            <li><a href="/profil">Můj profil</a></li>
+            <li><form method="post" action="/logout"><button type="submit">Odhlásit</button></form></li>
+          </ul>
+        </details>
+      {% endif %}
+    </div>
+  </div>
+</header>

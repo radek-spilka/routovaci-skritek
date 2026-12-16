@@ -1,0 +1,81 @@
+{% extends "admin/_base.html" %}
+{% from "_makra.html" import zobrazeno %}
+{% block titulek %}Objednávky – administrace{% endblock %}
+
+{% block obsah %}
+<h1>Objednávky</h1>
+{% if hlaska %}<p role="status">{{ hlaska }}</p>{% endif %}
+{% if chyba %}<p role="alert">{{ chyba }}</p>{% endif %}
+
+<div class="admin-dva-panely seznam-a-panel">
+  <div>
+    <form method="get" action="/admin/objednavky" class="admin-filtr" data-auto-odeslat>
+      <label class="skryte" for="stav">Stav</label>
+      <select id="stav" name="stav">
+        <option value="">Stav: všechny</option>
+        {% for s in stavy %}<option value="{{ s }}" {% if filtr.stav == s %}selected{% endif %}>{{ s | stav }}</option>{% endfor %}
+      </select>
+      <label class="skryte" for="hledat">Hledat</label>
+      <input type="search" id="hledat" name="hledat" value="{{ filtr.hledat }}" placeholder="Číslo objednávky nebo e-mail…">
+      <button type="submit" data-bez-js>Filtrovat</button>
+    </form>
+
+    <table class="admin-tabulka">
+      <thead>
+        <tr><th scope="col">Číslo</th><th scope="col">Datum</th><th scope="col">Zákazník</th>
+            <th scope="col" class="cislo">Celkem</th><th scope="col">Stav</th><th scope="col" class="vyber">Detail</th></tr>
+      </thead>
+      <tbody>
+        {% for o in objednavky %}
+        {% set je_vybrana = vybrana and vybrana.id == o.id %}
+        <tr {% if je_vybrana %}aria-current="true"{% endif %}>
+          <td>#{{ o.id }}</td>
+          <td>{{ o.vytvoreno | datum }}</td>
+          <td>{{ o.email }}</td>
+          <td class="cislo">{{ o.celkova_cena | cena }}</td>
+          <td><span class="stav" data-stav="{{ o.stav }}">{{ o.stav | stav }}</span></td>
+          <td>{% if je_vybrana %}{{ zobrazeno() }}{% else %}
+            <a href="{{ adresa('/admin/objednavky', stav=filtr.stav, hledat=filtr.hledat, id=o.id) }}">Zobrazit<span class="skryte"> objednávku #{{ o.id }}</span></a>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="prazdne">Žádná objednávka neodpovídá filtru.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if vybrana %}
+  {% set o = vybrana %}
+  <section class="admin-karta" aria-labelledby="nadpis-objednavka">
+    <h2 id="nadpis-objednavka">Objednávka #{{ o.id }}</h2>
+    <p class="tlumene">{{ o.email }} · {{ o.vytvoreno | datum_cas }}</p>
+    <table>
+      <thead><tr><th scope="col">Produkt</th><th scope="col" class="cislo">Ks</th><th scope="col" class="cislo">Cena/ks</th></tr></thead>
+      <tbody>
+        {% for p in o.polozky %}<tr><td>{{ p.nazev }}</td><td class="cislo">{{ p.mnozstvi }}</td><td class="cislo">{{ p.cena_za_kus | cena }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <p class="celkem-kosik">Celkem: <strong>{{ o.celkova_cena | cena }}</strong></p>
+    <p>{{ o.jmeno }}, {{ o.telefon }}{% if o.ico %}, IČO {{ o.ico }}{% endif %}<br>{{ o.ulice }}, {{ o.psc }} {{ o.mesto }}</p>
+
+    <p class="aktualni-stav">Aktuální stav: <span class="stav" data-stav="{{ o.stav }}">{{ o.stav | stav }}</span></p>
+    {% if prechody[o.stav] %}
+      <form method="post" action="/admin/objednavky/{{ o.id }}/stav" class="zmena-stavu">
+        <div class="pole">
+          <label for="novy_stav">Změnit stav na</label>
+          <select id="novy_stav" name="novy_stav">
+            {% for s in prechody[o.stav] %}<option value="{{ s }}">{{ s | stav }}</option>{% endfor %}
+          </select>
+        </div>
+        <input type="hidden" name="stav" value="{{ filtr.stav }}">
+        <input type="hidden" name="hledat" value="{{ filtr.hledat }}">
+        <button type="submit">Uložit</button>
+      </form>
+      <p class="napoveda">Povolené přechody: nová → zaplacená → odeslaná → doručená; zrušit lze jen nedoručenou. Zrušení vrátí kusy na sklad.</p>
+    {% else %}
+      <p class="tlumene">Stav {{ "doručené" if o.stav == "dorucena" else "zrušené" }} objednávky už nelze změnit.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

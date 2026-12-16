@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% from "_makra.html" import karta_produktu with context %}
+{% block titulek %}{{ vybrana_kategorie.nazev if vybrana_kategorie else "Katalog" }}{% endblock %}
+
+{% block obsah %}
+<nav aria-label="Drobečková navigace" class="drobecky">
+  <ol>
+    <li><a href="/">Úvod</a></li>
+    <li><a href="/katalog">Katalog</a></li>
+    <li id="drobek-kategorie" {% if not vybrana_kategorie %}hidden{% endif %}><span aria-current="page">{{ vybrana_kategorie.nazev if vybrana_kategorie }}</span></li>
+  </ol>
+</nav>
+
+<h1 id="nadpis-katalogu">{{ vybrana_kategorie.nazev if vybrana_kategorie else "Katalog" }}</h1>
+<p id="chyba-filtru" role="alert" hidden></p>
+
+{% if not filtr_platny %}
+  <p role="alert">Některý parametr filtru v adrese byl neplatný, zobrazuji celý katalog.</p>
+{% endif %}
+
+<div class="katalog">
+  <aside id="panel-filtru" aria-label="Filtry">
+    <div class="panel-hlavicka">
+      <h2>Filtry</h2>
+      <button type="button" data-zavrit-filtry aria-label="Zavřít filtry">✕</button>
+    </div>
+
+    <form id="filtr" action="/katalog" method="get">
+      <fieldset>
+        <legend>Kategorie</legend>
+        {% for k in kategorie %}
+        <label><input type="checkbox" name="kategorie" value="{{ k.id }}" {% if k.id in filtr.kategorie %}checked{% endif %}> {{ k.nazev }}</label>
+        {% endfor %}
+      </fieldset>
+
+      <fieldset>
+        <legend>Výrobce</legend>
+        {% for v in vyrobci %}
+        <label><input type="checkbox" name="vyrobce" value="{{ v.id }}" {% if v.id in filtr.vyrobce %}checked{% endif %}> {{ v.nazev }}</label>
+        {% endfor %}
+      </fieldset>
+
+      <fieldset>
+        <legend>Cena (Kč)</legend>
+        <div class="dve-pole">
+          <input type="number" name="cena_od" min="0" step="1" placeholder="od" aria-label="Cena od" value="{{ filtr.cena_od if filtr.cena_od is not none }}">
+          <input type="number" name="cena_do" min="0" step="1" placeholder="do" aria-label="Cena do" value="{{ filtr.cena_do if filtr.cena_do is not none }}">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><label for="porty_min">Porty RJ45 (min.)</label></legend>
+        <select id="porty_min" name="porty_min">
+          <option value="">Nezáleží</option>
+          {% for n in [5, 8, 16, 24, 48] %}
+          <option value="{{ n }}" {% if filtr.porty_min == n %}selected{% endif %}>{{ n }}</option>
+          {% endfor %}
+        </select>
+      </fieldset>
+
+      <fieldset>
+        <legend><label for="rychlost_min">Rychlost portů</label></legend>
+        <select id="rychlost_min" name="rychlost_min">
+          <option value="">Nezáleží</option>
+          {% for hodnota, text in [(1000, "1 Gb/s a více"), (2500, "2,5 Gb/s a více"), (10000, "10 Gb/s")] %}
+          <option value="{{ hodnota }}" {% if filtr.rychlost_min == hodnota %}selected{% endif %}>{{ text }}</option>
+          {% endfor %}
+        </select>
+      </fieldset>
+
+      <fieldset>
+        <legend>PoE</legend>
+        <div class="v-rade">
+          {% for hodnota, text in [("zadne", "Nezáleží"), ("poe", "PoE"), ("poe_plus", "PoE+")] %}
+          <label><input type="radio" name="poe" value="{{ hodnota }}" {% if filtr.poe == hodnota %}checked{% endif %}> {{ text }}</label>
+          {% endfor %}
+        </div>
+        <p class="napoveda">PoE+ je zpětně kompatibilní, PoE proto zahrne i PoE+.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend><label for="poe_budget_min">PoE rozpočet (min. W)</label></legend>
+        <input id="poe_budget_min" type="number" name="poe_budget_min" min="0" step="10" value="{{ filtr.poe_budget_min if filtr.poe_budget_min is not none }}">
+      </fieldset>
+
+      <fieldset>
+        <legend>SFP / SFP+ sloty (min.)</legend>
+        <div class="dve-pole">
+          <input type="number" name="sfp_min" min="0" max="100" aria-label="SFP sloty minimálně" placeholder="SFP" value="{{ filtr.sfp_min if filtr.sfp_min is not none }}">
+          <input type="number" name="sfp_plus_min" min="0" max="100" aria-label="SFP+ sloty minimálně" placeholder="SFP+" value="{{ filtr.sfp_plus_min if filtr.sfp_plus_min is not none }}">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Funkce</legend>
+        <label><input type="checkbox" name="l3" value="true" {% if filtr.l3 %}checked{% endif %}> L3 (routování)</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Routovací protokoly</legend>
+        <div class="v-rade">
+          {% for pr in protokoly %}
+          <label><input type="checkbox" name="protokol" value="{{ pr.id }}" {% if pr.id in filtr.protokol %}checked{% endif %}> {{ pr.nazev }}</label>
+          {% endfor %}
+        </div>
+        <p class="napoveda">Zařízení musí umět všechny vybrané.</p>
+      </fieldset>
+
+      <button type="submit" data-bez-js>Použít filtr</button>
+      <a class="tlacitko" href="/katalog" data-zrusit-filtry>Zrušit všechny filtry</a>
+    </form>
+
+    <div class="panel-paticka">
+      <a class="tlacitko" href="/katalog" data-zrusit-filtry>Zrušit</a>
+      <button type="button" class="tlacitko hlavni" data-zavrit-filtry data-pocet-tlacitko>Zobrazit {{ produkty | length | pocet_produktu }}</button>
+    </div>
+  </aside>
+
+  <section aria-labelledby="pocet-vysledku">
+    <div class="nastroje">
+      <button type="button" class="jen-mobil" data-otevrit-filtry aria-controls="panel-filtru" aria-expanded="false">Filtry ▾</button>
+      <h2 id="pocet-vysledku" aria-live="polite">Nalezeno {{ produkty | length | pocet_produktu }}</h2>
+      <label class="razeni">Řadit:
+        <select name="razeni" form="filtr">
+          {% for hodnota, text in [("cena_asc", "Cena vzestupně"), ("cena_desc", "Cena sestupně"), ("nazev_asc", "Název A–Z"), ("nazev_desc", "Název Z–A")] %}
+          <option value="{{ hodnota }}" {% if filtr.razeni == hodnota %}selected{% endif %}>{{ text }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <ul id="stitky" class="stitky" aria-label="Aktivní filtry"></ul>
+
+    <div id="vypis" class="produkty">
+      {% for p in produkty %}{{ karta_produktu(p) }}{% endfor %}
+    </div>
+    <p id="nic-nenalezeno" class="tlumene" {% if produkty %}hidden{% endif %}>
+      Filtru neodpovídá žádný produkt. Zkuste některý filtr zrušit.
+    </p>
+  </section>
+</div>
+
+<template id="vzor-karty">{{ karta_produktu() }}</template>
+{% endblock %}
+
+{% block skripty %}
+<script src="{{ url_for('static', path='js/katalog.js') }}" defer></script>
+{% endblock %}

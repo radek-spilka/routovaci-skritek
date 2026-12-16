@@ -1,0 +1,23 @@
+<header data-admin>
+  <div>
+    <a href="/admin/produkty">
+      <img src="{{ url_for('static', path='img/logo.svg') }}" alt="" width="36" height="36">
+      <span>Routovací Skřítek</span>
+    </a>
+
+    <nav aria-label="Menu administrace">
+      <ul>
+        {% for kod, nazev in [("produkty", "Produkty"), ("kategorie", "Kategorie a výrobci"), ("sklad", "Sklad"),
+                              ("objednavky", "Objednávky"), ("uzivatele", "Uživatelé"), ("sluzby", "Služby")]
+               if kod != "uzivatele" or "admin" in user.role %}
+          <li><a href="/admin/{{ kod }}" {% if aktivni == kod %}aria-current="page"{% endif %}>{{ nazev }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+
+    <div>
+      <a href="/">Zobrazit web</a>
+      <form method="post" action="/logout"><button type="submit" class="jako-odkaz">Odhlásit</button></form>
+    </div>
+  </div>
+</header>
