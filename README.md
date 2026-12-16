@@ -12,7 +12,7 @@
 ```
 
 </div>
-Tento projekt vznikl v rámci předmětu VWA (Webové aplikace) na Mendelově univerzitě v Brně. Cílem bylo navrhnout a realizovat funkční webovou aplikaci – prezentaci a e-shop fiktivní firmy, která prodává síťový hardware a nabízí návrh a instalaci sítí.
+Tento projekt vznikl v rámci předmětu VWA (Vývoj Webových aplikací) na Mendelově univerzitě v Brně. Cílem bylo navrhnout a realizovat funkční webovou aplikaci – prezentaci a e-shop fiktivní firmy, která prodává síťový hardware a nabízí návrh a instalaci sítí.
 
 > **Školní projekt.** Firma, produkty i výrobci (SkřítekNet, PortLabs, VlnaNet) jsou smyšlení, nic se tu skutečně neprodává.
 
