@@ -16,7 +16,7 @@ Tento projekt vznikl v rámci předmětu VWA (Webové aplikace) na Mendelově un
 
 > **Školní projekt.** Firma, produkty i výrobci (SkřítekNet, PortLabs, VlnaNet) jsou smyšlení, nic se tu skutečně neprodává.
 
-## 👥 Autoři
+## 👥 Autor
 [@radek-spilka](https://github.com/radek-spilka)
 
 ## 🛒 O projektu
