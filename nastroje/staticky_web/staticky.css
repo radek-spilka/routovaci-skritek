@@ -1,10 +1,8 @@
-/* Jen pro statickou ukázku: žlutý upozorňovací pruh nad hlavičkou */
-
-/* stránka je grid (hlavička | obsah | patička) – pruh přidává další řádek navíc,
-   jinak by se roztáhla hlavička místo obsahu */
-body { grid-template-rows: auto auto 1fr auto; }
-
+/* Jen pro statickou ukázku: žlutý upozorňovací pruh.
+   Je uvnitř hlavičky, která je „sticky“ → zůstává vidět i při posouvání stránky. */
 .staticka-ukazka {
+  margin: 0;
+  padding: .6rem var(--mezera);
   background: #ffd23f;
   color: var(--text);
   border-bottom: 1px solid #c99a00;
@@ -13,12 +11,14 @@ body { grid-template-rows: auto auto 1fr auto; }
   letter-spacing: .02em;
   text-align: center;
 }
-.staticka-ukazka p { margin: 0; padding: .6rem var(--mezera); }
-.staticka-ukazka p::before { content: "⚠ "; }
+.staticka-ukazka::before { content: "⚠ "; }
 .staticka-ukazka a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .staticka-ukazka a:hover { text-decoration-thickness: 2px; }
 
+/* hlavička je o pruh vyšší → panel filtrů a posun na výsledky musí začínat níž */
+.katalog > section { scroll-margin-top: 8.3rem; }
+.katalog > aside { top: 7.8rem; max-height: calc(100vh - 8.8rem); }
+
 @media (max-width: 48rem) {
-  .staticka-ukazka { font-size: .8rem; }
-  .staticka-ukazka p { padding: .5rem var(--mezera); }
+  .staticka-ukazka { font-size: .8rem; padding: .5rem var(--mezera); }
 }

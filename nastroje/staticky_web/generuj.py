@@ -11,6 +11,7 @@ Jak to funguje:
 3. Upraví odkazy na .html soubory, odebere přihlášení a nákup a přidá pruh „statická ukázka“.
 4. Katalog filtruje v prohlížeči nad souborem data/produkty.json místo dotazu na server.
 """
+import hashlib
 import json
 import os
 import re
@@ -41,8 +42,8 @@ from app.schemas import FiltrProduktu  # noqa: E402
 from app.templating import STATIC_DIR, produkt_vypis  # noqa: E402
 
 PRUH = (
-    '<div class="staticka-ukazka"><p>Statická ukázka školního projektu · fiktivní firma, nic se neprodává · '
-    f'<a href="{GITHUB}">celá aplikace na GitHubu</a></p></div>'
+    '<p class="staticka-ukazka">Statická ukázka školního projektu · fiktivní firma, nic se neprodává · '
+    f'<a href="{GITHUB}">celá aplikace na GitHubu</a></p>'
 )
 
 
@@ -87,9 +88,10 @@ def uprav_html(html: str, zaklad: str) -> str:
     html = re.sub(r"<p>\s*</p>", "", html)
     html = re.sub(r'\b(href|src|action)="([^"]*)"',
                   lambda m: f'{m[1]}="{prepis_adresu(m[2])}"', html)
-    # pruh nahoře, vlastní styly a odkaz na GitHub v patičce
-    html = html.replace('<a href="#obsah">Přeskočit na obsah</a>',
-                        '<a href="#obsah">Přeskočit na obsah</a>\n  ' + PRUH, 1)
+    # pruh na začátek hlavičky (ta je sticky, takže pruh zůstává vidět), vlastní styly, GitHub v patičce
+    if "<header>" not in html:
+        raise RuntimeError("Ve stránce chybí <header> pro žlutý pruh")
+    html = html.replace("<header>", "<header>\n  " + PRUH, 1)
     html = html.replace('<link rel="icon"', '<link rel="stylesheet" href="static/staticky.css">\n  <link rel="icon"', 1)
     html = html.replace("+420 555 123 456</p>",
                         f'+420 555 123 456 · <a href="{GITHUB}">GitHub</a></p>', 1)
@@ -197,6 +199,14 @@ def main() -> None:
         (vystup / "data" / "produkty.json").write_text(
             json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         zkopiruj_static(vystup, {p["sku"] for p in data})
+        # CSS a JS s otiskem obsahu (?v=…), aby prohlížeč po změně nepoužil starou verzi z mezipaměti
+        def s_otiskem(m: re.Match) -> str:
+            otisk = hashlib.sha1((vystup / m[2]).read_bytes()).hexdigest()[:8]
+            return f'{m[1]}="{m[2]}?v={otisk}"'
+        for f in vystup.glob("*.html"):
+            html = f.read_text(encoding="utf-8")
+            html = re.sub(r'\b(href|src)="(static/[^"?]+\.(?:css|js))"', s_otiskem, html)
+            f.write_text(html, encoding="utf-8")
         # kontrola: na GitHub Pages je web v podsložce, absolutní /static/… by nefungovalo
         for f in [*vystup.glob("*.html"), *vystup.glob("static/**/*.css"), *vystup.glob("static/**/*.js")]:
             if '"/static/' in f.read_text(encoding="utf-8"):
