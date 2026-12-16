@@ -141,7 +141,10 @@ def vycisti(vystup: Path) -> None:
 def zkopiruj_static(vystup: Path, skus: set[str]) -> None:
     cil = vystup / "static"
     shutil.copytree(STATIC_DIR / "fonty", cil / "fonty")
-    shutil.copy2(STATIC_DIR / "styl.css", cil / "styl.css")
+    # písma mají v CSS adresu /static/fonty/…, na GitHub Pages je ale web v podsložce
+    # → relativní cesta (vůči static/styl.css) funguje všude
+    css = (STATIC_DIR / "styl.css").read_text(encoding="utf-8")
+    (cil / "styl.css").write_text(css.replace('url("/static/', 'url("'), encoding="utf-8")
     shutil.copy2(NASTROJ / "staticky.css", cil / "staticky.css")
     (cil / "js").mkdir()
     shutil.copy2(STATIC_DIR / "js" / "hlavicka.js", cil / "js" / "hlavicka.js")
@@ -182,6 +185,10 @@ def main() -> None:
         (vystup / "data" / "produkty.json").write_text(
             json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         zkopiruj_static(vystup, {p["sku"] for p in data})
+        # kontrola: na GitHub Pages je web v podsložce, absolutní /static/… by nefungovalo
+        for f in [*vystup.glob("*.html"), *vystup.glob("static/**/*.css"), *vystup.glob("static/**/*.js")]:
+            if '"/static/' in f.read_text(encoding="utf-8"):
+                raise RuntimeError(f"V {f.name} zůstala absolutní adresa /static/")
         (vystup / ".nojekyll").touch()      # GitHub Pages: soubory servírovat tak, jak jsou
         readme = vystup / "README.md"
         if not readme.exists():             # README se vytvoří jen poprvé, pak ho můžeš upravit

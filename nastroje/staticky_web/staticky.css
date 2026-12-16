@@ -1,14 +1,24 @@
 /* Jen pro statickou ukázku: žlutý upozorňovací pruh nad hlavičkou */
+
+/* stránka je grid (hlavička | obsah | patička) – pruh přidává další řádek navíc,
+   jinak by se roztáhla hlavička místo obsahu */
+body { grid-template-rows: auto auto 1fr auto; }
+
 .staticka-ukazka {
   background: #ffd23f;
   color: var(--text);
   border-bottom: 1px solid #c99a00;
   font-family: var(--mono);
-  font-size: .78rem;
+  font-size: .95rem;
   letter-spacing: .02em;
   text-align: center;
 }
-.staticka-ukazka p { margin: 0; padding: .45rem var(--mezera); }
+.staticka-ukazka p { margin: 0; padding: .6rem var(--mezera); }
 .staticka-ukazka p::before { content: "⚠ "; }
-.staticka-ukazka a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.staticka-ukazka a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .staticka-ukazka a:hover { text-decoration-thickness: 2px; }
+
+@media (max-width: 48rem) {
+  .staticka-ukazka { font-size: .8rem; }
+  .staticka-ukazka p { padding: .5rem var(--mezera); }
+}
